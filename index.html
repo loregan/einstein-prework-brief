@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Einstein Pre-Work Brief</title>
+    <meta
+      name="description"
+      content="AI-grounded pre-work briefs for Field Service—contracts, assets, history, and guidance in one mobile view."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          },
+        },
+      };
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+    </style>
+  </head>
+  <body class="font-sans antialiased">
+    <!-- Inline icons (Lucide-style strokes, currentColor) -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="absolute h-0 w-0 overflow-hidden" aria-hidden="true">
+      <defs>
+        <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+          <path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18h-2" />
+        </symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+        </symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+          <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+          <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
+        </symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+          <path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+          <circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" />
+        </symbol>
+        <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+        </symbol>
+        <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" />
+        </symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+          <path d="m9 12 2 2 4-4" />
+        </symbol>
+        <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+        </symbol>
+        <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <div id="top" class="min-h-screen bg-slate-950 text-slate-100">
+      <div class="pointer-events-none fixed inset-0 overflow-hidden">
+        <div class="absolute -left-32 top-20 h-96 w-96 rounded-full bg-[#0176D3]/25 blur-[120px]"></div>
+        <div class="absolute -right-24 bottom-32 h-80 w-80 rounded-full bg-[#A01A52]/20 blur-[100px]"></div>
+        <div class="absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/10 blur-[140px]"></div>
+      </div>
+
+      <header class="relative z-10 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <div class="flex items-center gap-2">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0176D3] to-[#A01A52] shadow-lg shadow-[#0176D3]/20">
+              <svg class="h-5 w-5 text-white" aria-hidden="true"><use href="#i-sparkles" /></svg>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Field Service</p>
+              <p class="text-sm font-bold text-white">Einstein Pre-Work Brief</p>
+            </div>
+          </div>
+          <a
+            href="#benefits"
+            class="inline-flex items-center gap-2 rounded-full bg-[#0176D3] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0176D3]/30 transition hover:bg-[#0163b5] focus:outline-none focus:ring-2 focus:ring-[#0176D3] focus:ring-offset-2 focus:ring-offset-slate-950"
+          >
+            Explore benefits
+            <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+          </a>
+        </div>
+      </header>
+
+      <main class="relative z-10">
+        <section class="mx-auto max-w-6xl px-6 pb-20 pt-16 md:pt-24">
+          <div class="max-w-3xl">
+            <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-slate-300">
+              <svg class="h-3.5 w-3.5 text-cyan-400" aria-hidden="true"><use href="#i-sparkles" /></svg>
+              AI-grounded prep for every work order
+            </p>
+            <h1 class="text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl">
+              Arrive informed.
+              <span class="bg-gradient-to-r from-cyan-300 via-white to-rose-200 bg-clip-text text-transparent"> Fix faster.</span>
+            </h1>
+            <p class="mt-6 text-lg leading-relaxed text-slate-400 md:text-xl">
+              Einstein Pre-Work Brief turns scattered CRM, asset, and history data into a single, mobile-ready summary—overview,
+              perform-work guidance, parts, and critical alerts—before technicians tap Start Service.
+            </p>
+            <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <a
+                href="#benefits"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-950"
+              >
+                See the benefits
+                <svg class="h-5 w-5" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+              </a>
+              <a
+                href="#benefits"
+                class="text-center text-sm font-semibold text-slate-400 underline-offset-4 hover:text-white hover:underline sm:text-left"
+              >
+                See what technicians get
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-16 grid gap-4 sm:grid-cols-3">
+            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
+              <p class="text-3xl font-bold text-white md:text-4xl">
+                15–22<span class="ml-1 text-lg font-semibold text-cyan-400">min</span>
+              </p>
+              <p class="mt-2 text-sm leading-snug text-slate-400">Representative time saved per visit (grounded briefs)</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
+              <p class="text-3xl font-bold text-white md:text-4xl">
+                1<span class="ml-1 text-lg font-semibold text-cyan-400">brief</span>
+              </p>
+              <p class="mt-2 text-sm leading-snug text-slate-400">Single scrollable summary before the job starts</p>
+            </div>
+            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
+              <p class="text-3xl font-bold text-white md:text-4xl">100%</p>
+              <p class="mt-2 text-sm leading-snug text-slate-400">Built from your Service Cloud record truth</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="benefits" class="border-t border-white/10 bg-slate-900/50 py-20">
+          <div class="mx-auto max-w-6xl px-6">
+            <div class="mx-auto max-w-2xl text-center">
+              <h2 class="text-3xl font-bold text-white md:text-4xl">Why teams adopt it</h2>
+              <p class="mt-4 text-slate-400">
+                From preventive maintenance to emergency repairs and multi-stakeholder sites—the same brief pattern scales with your
+                service mix.
+              </p>
+            </div>
+
+            <ul class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-500/20 to-cyan-500/10 opacity-60" aria-hidden="true"></div>
+                <div class="relative">
+                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
+                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-layers" /></svg>
+                  </div>
+                  <h3 class="text-lg font-bold text-white">Grounded in your org</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                    Pulls contract coverage, PM history, asset serials, and past work—so the brief matches what’s true in Service
+                    Cloud, not generic guesses.
+                  </p>
+                </div>
+              </li>
+              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/20 to-purple-500/10 opacity-60" aria-hidden="true"></div>
+                <div class="relative">
+                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
+                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-clock" /></svg>
+                  </div>
+                  <h3 class="text-lg font-bold text-white">Minutes back on every job</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                    Technicians see the right context before they roll: fewer truck rolls for wrong parts, shorter diagnostics, faster
+                    first-time fix.
+                  </p>
+                </div>
+              </li>
+              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/20 to-teal-500/10 opacity-60" aria-hidden="true"></div>
+                <div class="relative">
+                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
+                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-truck" /></svg>
+                  </div>
+                  <h3 class="text-lg font-bold text-white">Parts and stocking clarity</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                    Einstein surfaces quantities, locations, and warehouse pickups so crews stage vans and routes before the appointment.
+                  </p>
+                </div>
+              </li>
+              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/20 to-orange-500/10 opacity-60" aria-hidden="true"></div>
+                <div class="relative">
+                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
+                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-zap" /></svg>
+                  </div>
+                  <h3 class="text-lg font-bold text-white">Pattern-aware troubleshooting</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                    Historical failures and repeat issues (for example, prior leaks or recurring faults) are called out to prioritize
+                    inspections.
+                  </p>
+                </div>
+              </li>
+              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-sky-500/20 to-blue-500/10 opacity-60" aria-hidden="true"></div>
+                <div class="relative">
+                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
+                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-book" /></svg>
+                  </div>
+                  <h3 class="text-lg font-bold text-white">Skill-level aware guidance</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                    Optional low-skill mode adds step-by-step plans, recency reminders, and links to safety or certification docs when
+                    complexity spikes.
+                  </p>
+                </div>
+              </li>
+              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-rose-500/20 to-pink-500/10 opacity-60" aria-hidden="true"></div>
+                <div class="relative">
+                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
+                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-trend" /></svg>
+                  </div>
+                  <h3 class="text-lg font-bold text-white">Service-to-sales signals</h3>
+                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
+                    Relevant Sales Cloud context—like upgrade conversations—lands in the brief so field teams can continue the revenue
+                    thread naturally.
+                  </p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="py-20">
+          <div class="mx-auto max-w-6xl px-6">
+            <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
+              <div>
+                <h2 class="text-3xl font-bold text-white md:text-4xl">Built for how technicians actually work</h2>
+                <p class="mt-4 text-slate-400">
+                  Critical jobs get a clear callout. Optional read-aloud supports hands-busy moments. The brief sits where work already
+                  happens—inside the work order flow—so there’s no context switching before the truck leaves.
+                </p>
+                <ul class="mt-8 space-y-4">
+                  <li class="flex gap-3">
+                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true"><use href="#i-shield" /></svg>
+                    <div>
+                      <p class="font-semibold text-white">Safety and compliance surfaced early</p>
+                      <p class="text-sm text-slate-400">
+                        Model-specific warnings and required docs can appear when Einstein detects risk or skill gaps.
+                      </p>
+                    </div>
+                  </li>
+                  <li class="flex gap-3">
+                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" aria-hidden="true"><use href="#i-headphones" /></svg>
+                    <div>
+                      <p class="font-semibold text-white">Accessible in the field</p>
+                      <p class="text-sm text-slate-400">Read Aloud and concise sections reduce cognitive load on noisy job sites.</p>
+                    </div>
+                  </li>
+                  <li class="flex gap-3">
+                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true"><use href="#i-users" /></svg>
+                    <div>
+                      <p class="font-semibold text-white">Consistent quality across crews</p>
+                      <p class="text-sm text-slate-400">
+                        Junior and senior techs share the same grounded starting point; coaching layers on top when needed.
+                      </p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              <div class="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900 to-slate-950 p-8 shadow-2xl">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Adaptive guidance</p>
+                <p class="mt-3 text-lg font-semibold text-white">
+                  Einstein can enrich the same work order with extra coaching for newer technicians—step-by-step cues and safety callouts—without
+                  dropping the grounded facts everyone relies on.
+                </p>
+                <a
+                  href="#benefits"
+                  class="mt-8 flex w-full items-center justify-center rounded-xl bg-[#0176D3] py-4 text-center text-sm font-bold text-white transition hover:bg-[#0163b5]"
+                >
+                  Review capability areas
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="summary" class="border-t border-white/10 bg-slate-900/30 py-16">
+          <div class="mx-auto max-w-4xl px-6 text-center">
+            <h2 class="text-2xl font-bold text-white md:text-3xl">Equip every dispatch with a clear, trustworthy pre-work brief</h2>
+            <p class="mt-4 text-slate-400">
+              Einstein turns contracts, assets, history, and cross-cloud context into one concise brief—so technicians leave prepared and
+              stakeholders see measurable time back on the job.
+            </p>
+            <a
+              href="#top"
+              class="mt-8 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20"
+            >
+              Back to top
+              <svg class="h-4 w-4 -rotate-90" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="relative z-10 border-t border-white/10 py-8 text-center text-xs text-slate-500">
+        Concept landing page for storytelling—not production Salesforce branding.
+      </footer>
+    </div>
+  </body>
+</html>
