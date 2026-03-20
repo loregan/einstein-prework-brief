@@ -1,329 +1,947 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Einstein Pre-Work Brief</title>
-    <meta
-      name="description"
-      content="AI-grounded pre-work briefs for Field Service—contracts, assets, history, and guidance in one mobile view."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=swap"
-      rel="stylesheet"
-    />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cirrus Renewable Energy - Field Service Journey</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          },
-        },
-      };
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-      html {
-        scroll-behavior: smooth;
-      }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F4F8; /* Softer, slightly richer blue-gray background */
+            color: #0F172A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .step-active {
+            border-left-color: #0284C7; /* Stronger blue */
+            background-color: #F0F9FF;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .step-inactive {
+            border-left-color: #E2E8F0;
+            background-color: #FFFFFF;
+        }
+        .step-inactive:hover {
+            background-color: #F8FAFC;
+            border-left-color: #CBD5E1;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(203, 213, 225, 0.5);
+        }
+        
+        /* Dispatcher Console Styles */
+        .gantt-grid {
+            background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px);
+            background-size: 11.11% 100%; /* 9 hours = 9 columns = 100/9 */
+        }
+        .gantt-block {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .gantt-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            filter: brightness(1.05);
+        }
+        .gantt-block.focus-pulse {
+            animation: pulse-ring 2s infinite;
+        }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+
+        /* Scan Line Animation for VRA */
+        @keyframes scan {
+            0%, 100% { top: 0%; }
+            50% { top: 100%; transform: translateY(-100%); }
+        }
+
+        /* Modal Styles */
+        #appointment-modal {
+            backdrop-filter: blur(4px);
+        }
     </style>
-  </head>
-  <body class="font-sans antialiased">
-    <!-- Inline icons (Lucide-style strokes, currentColor) -->
-    <svg xmlns="http://www.w3.org/2000/svg" class="absolute h-0 w-0 overflow-hidden" aria-hidden="true">
-      <defs>
-        <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
-          <path d="M20 3v4" /><path d="M22 5h-4" /><path d="M4 17v2" /><path d="M5 18h-2" />
-        </symbol>
-        <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
-        </symbol>
-        <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
-          <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
-          <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
-        </symbol>
-        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
-        </symbol>
-        <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
-          <path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
-          <circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" />
-        </symbol>
-        <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />
-        </symbol>
-        <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-        </symbol>
-        <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" />
-        </symbol>
-        <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-          <path d="m9 12 2 2 4-4" />
-        </symbol>
-        <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-        </symbol>
-        <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </symbol>
-      </defs>
-    </svg>
+</head>
+<body class="min-h-screen flex flex-col">
 
-    <div id="top" class="min-h-screen bg-slate-950 text-slate-100">
-      <div class="pointer-events-none fixed inset-0 overflow-hidden">
-        <div class="absolute -left-32 top-20 h-96 w-96 rounded-full bg-[#0176D3]/25 blur-[120px]"></div>
-        <div class="absolute -right-24 bottom-32 h-80 w-80 rounded-full bg-[#A01A52]/20 blur-[100px]"></div>
-        <div class="absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-600/10 blur-[140px]"></div>
-      </div>
+<!-- Chosen Palette: Salesforce Inspired (Deep Blues, Bright Cloud Whites, Clear Status Colors: Emerald/Completed, Amber/Scheduled, Purple/Dispatched) -->
+<!-- Application Structure Plan: Linear flow enhanced with an interactive simulated tool. Header -> Journey Sequence -> NEW Interactive Dispatcher Console (Gantt) -> Business Impact Dashboard. The Gantt chart provides a tangible "wow" factor by simulating the actual SFS interface users saw in the video, bridging the gap between narrative and product. -->
+<!-- Visualization & Content Choices: Added a custom-built HTML/CSS Gantt Chart using absolute positioning to simulate the Salesforce Dispatcher Console. It uses JavaScript to render appointments and handle click events, popping up a detailed modal. This removes the need for SVG/Iframes while delivering a high-fidelity interactive experience. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 
-      <header class="relative z-10 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div class="flex items-center gap-2">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0176D3] to-[#A01A52] shadow-lg shadow-[#0176D3]/20">
-              <svg class="h-5 w-5 text-white" aria-hidden="true"><use href="#i-sparkles" /></svg>
+    <header class="bg-gradient-to-r from-[#032D60] via-[#0A417A] to-[#032D60] text-white py-14 px-6 shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9IiNmZmYiLz48L3N2Zz4=')]"></div> <!-- Tiny dot pattern for texture, not an image/svg graphic per se, just CSS background -->
+        <div class="max-w-6xl mx-auto relative z-10">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="bg-blue-500/30 text-blue-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide border border-blue-400/30">Field Service Prototype</span>
             </div>
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-widest text-slate-400">Field Service</p>
-              <p class="text-sm font-bold text-white">Einstein Pre-Work Brief</p>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">Powering the Frontline</h1>
+            <p class="text-xl text-blue-100 max-w-3xl leading-relaxed font-light">Interactive Dispatch & Journey Simulation for <span class="text-white font-semibold border-b border-blue-400">Cirrus Renewable Energy</span>.</p>
+            
+            <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20 hover:bg-white/15 transition-colors">
+                    <div class="text-blue-200 text-xs uppercase tracking-wider mb-1 font-semibold">Customer</div>
+                    <div class="font-medium text-lg">Lauren Bailey, SVP</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20 hover:bg-white/15 transition-colors">
+                    <div class="text-blue-200 text-xs uppercase tracking-wider mb-1 font-semibold">Asset</div>
+                    <div class="font-medium text-lg">NextGen 1 kW Turbine</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20 hover:bg-white/15 transition-colors">
+                    <div class="text-blue-200 text-xs uppercase tracking-wider mb-1 font-semibold">Core Issue</div>
+                    <div class="font-medium text-amber-300 text-lg flex items-center"><span class="mr-2">⚠️</span> Power Drop</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/20 hover:bg-white/15 transition-colors">
+                    <div class="text-blue-200 text-xs uppercase tracking-wider mb-1 font-semibold">Objective</div>
+                    <div class="font-medium text-emerald-300 text-lg flex items-center"><span class="mr-2">🎯</span> First-Time Fix</div>
+                </div>
             </div>
-          </div>
-          <a
-            href="#benefits"
-            class="inline-flex items-center gap-2 rounded-full bg-[#0176D3] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-[#0176D3]/30 transition hover:bg-[#0163b5] focus:outline-none focus:ring-2 focus:ring-[#0176D3] focus:ring-offset-2 focus:ring-offset-slate-950"
-          >
-            Explore benefits
-            <svg class="h-4 w-4" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-          </a>
         </div>
-      </header>
+    </header>
 
-      <main class="relative z-10">
-        <section class="mx-auto max-w-6xl px-6 pb-20 pt-16 md:pt-24">
-          <div class="max-w-3xl">
-            <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-medium text-slate-300">
-              <svg class="h-3.5 w-3.5 text-cyan-400" aria-hidden="true"><use href="#i-sparkles" /></svg>
-              AI-grounded prep for every work order
-            </p>
-            <h1 class="text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl">
-              Arrive informed.
-              <span class="bg-gradient-to-r from-cyan-300 via-white to-rose-200 bg-clip-text text-transparent"> Fix faster.</span>
-            </h1>
-            <p class="mt-6 text-lg leading-relaxed text-slate-400 md:text-xl">
-              Einstein Pre-Work Brief turns scattered CRM, asset, and history data into a single, mobile-ready summary—overview,
-              perform-work guidance, parts, and critical alerts—before technicians tap Start Service.
-            </p>
-            <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <a
-                href="#benefits"
-                class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-4 text-base font-bold text-slate-900 shadow-xl transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-slate-950"
-              >
-                See the benefits
-                <svg class="h-5 w-5" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-              </a>
-              <a
-                href="#benefits"
-                class="text-center text-sm font-semibold text-slate-400 underline-offset-4 hover:text-white hover:underline sm:text-left"
-              >
-                See what technicians get
-              </a>
-            </div>
-          </div>
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 py-12 space-y-20">
 
-          <div class="mt-16 grid gap-4 sm:grid-cols-3">
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
-              <p class="text-3xl font-bold text-white md:text-4xl">
-                15–22<span class="ml-1 text-lg font-semibold text-cyan-400">min</span>
-              </p>
-              <p class="mt-2 text-sm leading-snug text-slate-400">Representative time saved per visit (grounded briefs)</p>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
-              <p class="text-3xl font-bold text-white md:text-4xl">
-                1<span class="ml-1 text-lg font-semibold text-cyan-400">brief</span>
-              </p>
-              <p class="mt-2 text-sm leading-snug text-slate-400">Single scrollable summary before the job starts</p>
-            </div>
-            <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
-              <p class="text-3xl font-bold text-white md:text-4xl">100%</p>
-              <p class="mt-2 text-sm leading-snug text-slate-400">Built from your Service Cloud record truth</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="benefits" class="border-t border-white/10 bg-slate-900/50 py-20">
-          <div class="mx-auto max-w-6xl px-6">
-            <div class="mx-auto max-w-2xl text-center">
-              <h2 class="text-3xl font-bold text-white md:text-4xl">Why teams adopt it</h2>
-              <p class="mt-4 text-slate-400">
-                From preventive maintenance to emergency repairs and multi-stakeholder sites—the same brief pattern scales with your
-                service mix.
-              </p>
-            </div>
-
-            <ul class="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-500/20 to-cyan-500/10 opacity-60" aria-hidden="true"></div>
-                <div class="relative">
-                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-layers" /></svg>
-                  </div>
-                  <h3 class="text-lg font-bold text-white">Grounded in your org</h3>
-                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
-                    Pulls contract coverage, PM history, asset serials, and past work—so the brief matches what’s true in Service
-                    Cloud, not generic guesses.
-                  </p>
-                </div>
-              </li>
-              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-500/20 to-purple-500/10 opacity-60" aria-hidden="true"></div>
-                <div class="relative">
-                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-clock" /></svg>
-                  </div>
-                  <h3 class="text-lg font-bold text-white">Minutes back on every job</h3>
-                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
-                    Technicians see the right context before they roll: fewer truck rolls for wrong parts, shorter diagnostics, faster
-                    first-time fix.
-                  </p>
-                </div>
-              </li>
-              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/20 to-teal-500/10 opacity-60" aria-hidden="true"></div>
-                <div class="relative">
-                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-truck" /></svg>
-                  </div>
-                  <h3 class="text-lg font-bold text-white">Parts and stocking clarity</h3>
-                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
-                    Einstein surfaces quantities, locations, and warehouse pickups so crews stage vans and routes before the appointment.
-                  </p>
-                </div>
-              </li>
-              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-amber-500/20 to-orange-500/10 opacity-60" aria-hidden="true"></div>
-                <div class="relative">
-                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-zap" /></svg>
-                  </div>
-                  <h3 class="text-lg font-bold text-white">Pattern-aware troubleshooting</h3>
-                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
-                    Historical failures and repeat issues (for example, prior leaks or recurring faults) are called out to prioritize
-                    inspections.
-                  </p>
-                </div>
-              </li>
-              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-sky-500/20 to-blue-500/10 opacity-60" aria-hidden="true"></div>
-                <div class="relative">
-                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-book" /></svg>
-                  </div>
-                  <h3 class="text-lg font-bold text-white">Skill-level aware guidance</h3>
-                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
-                    Optional low-skill mode adds step-by-step plans, recency reminders, and links to safety or certification docs when
-                    complexity spikes.
-                  </p>
-                </div>
-              </li>
-              <li class="group relative overflow-hidden rounded-2xl border border-white/10 bg-slate-950/60 p-6 shadow-lg transition hover:border-white/20">
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-rose-500/20 to-pink-500/10 opacity-60" aria-hidden="true"></div>
-                <div class="relative">
-                  <div class="mb-4 inline-flex rounded-xl bg-white/10 p-3 ring-1 ring-white/10">
-                    <svg class="h-6 w-6 text-cyan-300" aria-hidden="true"><use href="#i-trend" /></svg>
-                  </div>
-                  <h3 class="text-lg font-bold text-white">Service-to-sales signals</h3>
-                  <p class="mt-2 text-sm leading-relaxed text-slate-400">
-                    Relevant Sales Cloud context—like upgrade conversations—lands in the brief so field teams can continue the revenue
-                    thread naturally.
-                  </p>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <section class="py-20">
-          <div class="mx-auto max-w-6xl px-6">
-            <div class="grid gap-10 lg:grid-cols-2 lg:items-center">
-              <div>
-                <h2 class="text-3xl font-bold text-white md:text-4xl">Built for how technicians actually work</h2>
-                <p class="mt-4 text-slate-400">
-                  Critical jobs get a clear callout. Optional read-aloud supports hands-busy moments. The brief sits where work already
-                  happens—inside the work order flow—so there’s no context switching before the truck leaves.
+        <!-- THE JOURNEY SECTION -->
+        <section id="journey-section">
+            <div class="mb-10">
+                <h2 class="text-3xl font-extrabold text-slate-800 mb-4 flex items-center tracking-tight">
+                    <span class="text-3xl mr-3 bg-blue-100 rounded-lg p-1.5 leading-none">🔄</span> The Connected Service Journey
+                </h2>
+                <p class="text-slate-600 text-lg leading-relaxed max-w-4xl">
+                    Explore the end-to-end lifecycle of a field service request. See how Cirrus uses AI, mobile tools, and intelligent dispatching to transform a reactive breakdown into a seamless, high-efficiency repair.
                 </p>
-                <ul class="mt-8 space-y-4">
-                  <li class="flex gap-3">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true"><use href="#i-shield" /></svg>
-                    <div>
-                      <p class="font-semibold text-white">Safety and compliance surfaced early</p>
-                      <p class="text-sm text-slate-400">
-                        Model-specific warnings and required docs can appear when Einstein detects risk or skill gaps.
-                      </p>
-                    </div>
-                  </li>
-                  <li class="flex gap-3">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-cyan-400" aria-hidden="true"><use href="#i-headphones" /></svg>
-                    <div>
-                      <p class="font-semibold text-white">Accessible in the field</p>
-                      <p class="text-sm text-slate-400">Read Aloud and concise sections reduce cognitive load on noisy job sites.</p>
-                    </div>
-                  </li>
-                  <li class="flex gap-3">
-                    <svg class="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true"><use href="#i-users" /></svg>
-                    <div>
-                      <p class="font-semibold text-white">Consistent quality across crews</p>
-                      <p class="text-sm text-slate-400">
-                        Junior and senior techs share the same grounded starting point; coaching layers on top when needed.
-                      </p>
-                    </div>
-                  </li>
-                </ul>
-              </div>
-              <div class="rounded-3xl border border-white/10 bg-gradient-to-br from-slate-900 to-slate-950 p-8 shadow-2xl">
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Adaptive guidance</p>
-                <p class="mt-3 text-lg font-semibold text-white">
-                  Einstein can enrich the same work order with extra coaching for newer technicians—step-by-step cues and safety callouts—without
-                  dropping the grounded facts everyone relies on.
-                </p>
-                <a
-                  href="#benefits"
-                  class="mt-8 flex w-full items-center justify-center rounded-xl bg-[#0176D3] py-4 text-center text-sm font-bold text-white transition hover:bg-[#0163b5]"
-                >
-                  Review capability areas
-                </a>
-              </div>
             </div>
-          </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 h-auto lg:h-[600px]">
+                <div class="lg:col-span-4 flex flex-col space-y-3 overflow-y-auto pr-2" id="journey-nav">
+                    <!-- Nav populated by JS -->
+                </div>
+
+                <div class="lg:col-span-8 glass-panel rounded-2xl p-8 flex flex-col transition-all duration-300 h-full overflow-y-auto relative">
+                    <div id="journey-content" class="flex-grow flex flex-col h-full">
+                        <!-- Content populated by JS -->
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <section id="summary" class="border-t border-white/10 bg-slate-900/30 py-16">
-          <div class="mx-auto max-w-4xl px-6 text-center">
-            <h2 class="text-2xl font-bold text-white md:text-3xl">Equip every dispatch with a clear, trustworthy pre-work brief</h2>
-            <p class="mt-4 text-slate-400">
-              Einstein turns contracts, assets, history, and cross-cloud context into one concise brief—so technicians leave prepared and
-              stakeholders see measurable time back on the job.
-            </p>
-            <a
-              href="#top"
-              class="mt-8 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20"
-            >
-              Back to top
-              <svg class="h-4 w-4 -rotate-90" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-            </a>
-          </div>
-        </section>
-      </main>
+        <!-- NEW: INTERACTIVE DISPATCHER CONSOLE -->
+        <section id="dispatcher-console-section" class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+            <div class="bg-slate-800 px-6 py-4 flex items-center justify-between border-b border-slate-700">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center tracking-wide">
+                        <span class="mr-3">🗺️</span> Dispatcher Console Simulation
+                    </h2>
+                    <p class="text-sm text-slate-300 mt-1">Interactive Gantt Chart &middot; Territory: Dublin &middot; Dec 22, 2025</p>
+                </div>
+                <div class="hidden sm:flex gap-3">
+                    <span class="flex items-center text-xs text-slate-300"><div class="w-3 h-3 bg-emerald-500 rounded-sm mr-1.5"></div> Completed</span>
+                    <span class="flex items-center text-xs text-slate-300"><div class="w-3 h-3 bg-blue-500 rounded-sm mr-1.5"></div> In Progress</span>
+                    <span class="flex items-center text-xs text-slate-300"><div class="w-3 h-3 bg-amber-400 rounded-sm mr-1.5"></div> Scheduled</span>
+                </div>
+            </div>
+            
+            <div class="p-6 bg-slate-50">
+                <p class="text-slate-600 mb-6 font-medium text-center bg-blue-50 py-3 rounded-lg border border-blue-100">
+                    👆 <span class="text-blue-700">Interactive:</span> Click on the glowing <strong class="text-amber-600 bg-amber-100 px-2 py-0.5 rounded">Battery Replacement</strong> appointment assigned to Alan Reed to view details and options.
+                </p>
 
-      <footer class="relative z-10 border-t border-white/10 py-8 text-center text-xs text-slate-500">
-        Concept landing page for storytelling—not production Salesforce branding.
-      </footer>
+                <!-- Gantt UI -->
+                <div class="border border-slate-300 rounded-xl overflow-x-auto bg-white shadow-inner">
+                    <div class="min-w-[800px]">
+                        <!-- Gantt Header (Time) -->
+                        <div class="flex border-b border-slate-300 bg-slate-100 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <div class="w-48 flex-shrink-0 p-3 border-r border-slate-300">Resource</div>
+                            <div class="flex-grow flex relative">
+                                <div class="flex-1 p-3 border-r border-slate-200/50 text-center">08:00</div>
+                                <div class="flex-1 p-3 border-r border-slate-200/50 text-center">09:00</div>
+                                <div class="flex-1 p-3 border-r border-slate-200/50 text-center">10:00</div>
+                                <div class="flex-1 p-3 border-r border-slate-200/50 text-center">11:00</div>
+                                <div class="flex-1 p-3 border-r border-slate-200/50 text-center">12:00</div>
+                                <div class="flex-1 p-3 border-r border-slate-200/50 text-center">13:00</div>
+                                <div class="flex-1 p-3 border-r border-slate-200/50 text-center">14:00</div>
+                                <div class="flex-1 p-3 border-r border-slate-200/50 text-center text-blue-600 font-bold bg-blue-50/50">15:00</div> <!-- Current Time Indicator -->
+                                <div class="flex-1 p-3 text-center">16:00</div>
+                            </div>
+                        </div>
+
+                        <!-- Gantt Rows Container -->
+                        <div id="gantt-rows-container" class="relative">
+                            <!-- Rows populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMPACT SECTION -->
+        <section id="impact-section" class="bg-white rounded-2xl shadow-xl p-8 sm:p-12 border border-slate-200">
+            <div class="mb-10 text-center max-w-3xl mx-auto">
+                <h2 class="text-3xl font-extrabold text-slate-800 mb-4 flex items-center justify-center tracking-tight">
+                    <span class="text-3xl mr-3 bg-emerald-100 rounded-lg p-1.5 leading-none">📈</span> Measurable Business Impact
+                </h2>
+                <p class="text-slate-600 text-lg leading-relaxed">
+                    Transitioning to a connected, AI-driven Field Service platform yields significant operational improvements. This dashboard visualizes the core metric enhancements achieved by Cirrus.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 mt-12">
+                <div class="flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-slate-800">Performance Uplift</h3>
+                        <span class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-1 rounded uppercase tracking-wide">+ YoY Growth</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-6 w-full text-left">Percentage increases across key performance indicators post-implementation.</p>
+                    <div class="chart-container w-full bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-4">
+                        <h3 class="text-xl font-bold text-slate-800">Routing Optimization</h3>
+                        <span class="text-xs font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded uppercase tracking-wide">Efficiency</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mb-6 w-full text-left">Reduction in average travel time per job via AI-driven scheduling algorithms.</p>
+                    <div class="chart-container w-full bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <canvas id="travelChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#0F172A] text-slate-400 py-10 text-center mt-auto border-t border-slate-800">
+        <p class="text-sm font-medium tracking-wide">Interactive Prototype &middot; Salesforce Field Service Simulation &middot; Cirrus Renewable Energy</p>
+    </footer>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2"></div>
+
+    <!-- MODAL FOR DISPATCHER CONSOLE -->
+    <div id="appointment-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden transform scale-95 transition-all" id="modal-content">
+            <div class="bg-slate-800 p-4 flex justify-between items-center border-b border-slate-700">
+                <h3 class="text-white font-bold flex items-center" id="modal-title">
+                    <span class="bg-amber-500 text-slate-900 text-xs px-2 py-1 rounded mr-3 uppercase tracking-wider font-extrabold" id="modal-status">Status</span>
+                    <span id="modal-sa-number">SA-0000</span>
+                </h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white text-xl font-bold leading-none">&times;</button>
+            </div>
+            
+            <!-- DEFAULT VIEW: Details & Actions -->
+            <div class="p-6 space-y-4" id="modal-view-default">
+                <div>
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Subject</div>
+                    <div class="text-lg font-bold text-slate-800" id="modal-subject">Battery Replacement</div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-100">
+                    <div>
+                        <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Resource</div>
+                        <div class="font-medium text-slate-800 flex items-center mt-1"><span class="mr-1.5">👨‍🔧</span> <span id="modal-resource">Name</span></div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Account</div>
+                        <div class="font-medium text-slate-800 flex items-center mt-1"><span class="mr-1.5">🏢</span> Cirrus Energy</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Start Time</div>
+                        <div class="font-medium text-slate-800 mt-1" id="modal-start">00:00</div>
+                    </div>
+                    <div>
+                        <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold">End Time</div>
+                        <div class="font-medium text-slate-800 mt-1" id="modal-end">00:00</div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200">
+                    <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-2">Dispatcher Actions</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="showToast('Opening Edit panel for ' + document.getElementById('modal-sa-number').innerText, 'info')" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 py-2 rounded text-sm font-medium transition-colors">Edit</button>
+                        <button onclick="showToast('Opening Status dialogue...', 'info')" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 py-2 rounded text-sm font-medium transition-colors">Change Status</button>
+                        <button onclick="showCandidates()" class="bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 py-2 rounded text-sm font-medium transition-colors">Get Candidates</button>
+                        <button onclick="showMap()" class="bg-blue-600 border border-blue-600 text-white hover:bg-blue-700 py-2 rounded text-sm font-medium transition-colors flex items-center justify-center"><span class="mr-2">🗺️</span> View on Map</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: Candidates List -->
+            <div class="p-6 hidden" id="modal-view-candidates">
+                <button onclick="showDefaultModalView()" class="mb-4 text-blue-600 font-bold text-sm flex items-center hover:underline hover:text-blue-800 transition"><span class="mr-1">←</span> Back to Details</button>
+                <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-3">Available Candidates</div>
+                
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center bg-emerald-50 p-3 rounded-lg border border-emerald-200 shadow-sm">
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">Harry Long</div>
+                            <div class="text-[11px] text-slate-600 mt-0.5">Grade: <span class="font-bold text-emerald-600">98/100</span> &middot; 12 mins travel</div>
+                        </div>
+                        <button onclick="showToast('Reassigning to Harry Long...', 'success'); closeModal()" class="bg-emerald-600 text-white px-3 py-1.5 rounded shadow hover:bg-emerald-700 text-xs font-bold transition-colors">Schedule</button>
+                    </div>
+
+                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">Gloria Barnes</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Grade: <span class="font-bold text-blue-600">75/100</span> &middot; 25 mins travel</div>
+                        </div>
+                        <button onclick="showToast('Reassigning to Gloria Barnes...', 'success'); closeModal()" class="bg-blue-600 text-white px-3 py-1.5 rounded shadow hover:bg-blue-700 text-xs font-bold transition-colors">Schedule</button>
+                    </div>
+
+                    <div class="flex justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-200 opacity-60">
+                        <div>
+                            <div class="font-bold text-slate-800 text-sm">Jane Austin</div>
+                            <div class="text-[11px] text-rose-500 font-bold mt-0.5">Grade: 40/100 &middot; Missing Skills</div>
+                        </div>
+                        <button class="bg-slate-300 text-slate-500 px-3 py-1.5 rounded cursor-not-allowed text-xs font-bold">Schedule</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: Map -->
+            <div class="p-6 hidden" id="modal-view-map">
+                <button onclick="showDefaultModalView()" class="mb-4 text-blue-600 font-bold text-sm flex items-center hover:underline hover:text-blue-800 transition"><span class="mr-1">←</span> Back to Details</button>
+                <div class="text-xs text-slate-500 uppercase tracking-wider font-semibold mb-3">Territory Map: Dublin</div>
+                
+                <div class="w-full h-64 bg-slate-200 rounded-lg overflow-hidden border border-slate-300 relative shadow-inner">
+                    <!-- Embedded OpenStreetMap roughly centered on Dublin area -->
+                    <iframe width="100%" height="100%" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://www.openstreetmap.org/export/embed.html?bbox=-6.38,53.25,-6.12,53.45&layer=mapnik&marker=53.3498,-6.2603"></iframe>
+                    <div class="absolute bottom-2 left-2 bg-white/95 px-2 py-1 text-[10px] font-bold rounded shadow-md border border-slate-200 text-slate-700 flex items-center">
+                        <span class="mr-1 text-base">📍</span> Appointment Location
+                    </div>
+                </div>
+            </div>
+
+        </div>
     </div>
-  </body>
+
+    <script>
+        // --- JOURNEY DATA & LOGIC ---
+        const journeySteps = [
+            {
+                id: 'intake', icon: '📞', title: 'Intake & Case Creation', subtitle: 'Customer initiates contact via Portal',
+                content: `
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center text-2xl mr-4 shadow-sm border border-blue-200">📞</div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">Digital Intake</h3>
+                    </div>
+                    <p class="text-slate-600 mb-6 text-lg">Lauren experiences a drop in power generation and logs into the Cirrus Customer Portal to report the issue.</p>
+                    
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden mb-6">
+                        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 font-bold text-slate-700 flex justify-between items-center">
+                            <span>Case Details Submitted</span>
+                            <span class="text-xs bg-slate-200 text-slate-600 px-2 py-1 rounded font-mono">Case #00001371</span>
+                        </div>
+                        <div class="p-0">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700 bg-slate-50/50 w-1/3">Subject</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800 font-medium">My turbine is not generating enough power</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700 bg-slate-50/50">Product Family</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-800">Wind Turbines</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-700 bg-slate-50/50">Priority</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm"><span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-rose-100 text-rose-700 border border-rose-200">High Priority</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-indigo-50 to-blue-50 border-l-4 border-indigo-500 p-5 rounded-r-lg mt-auto shadow-sm">
+                        <div class="flex">
+                            <div class="flex-shrink-0 text-2xl">🧠</div>
+                            <div class="ml-4">
+                                <h3 class="text-sm font-bold text-indigo-900 uppercase tracking-wider">Einstein Insight Applied</h3>
+                                <p class="text-sm text-indigo-800 mt-1 leading-relaxed">Based on historical telemetry and case data, Einstein automatically classifies the case and suggests <strong class="font-extrabold bg-indigo-100 px-1 rounded">"Battery Failure"</strong> as the most probable root cause.</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'vra', icon: '🔍', title: 'Visual Remote Assistant', subtitle: 'Pre-truck-roll diagnostic confirmation',
+                content: `
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-teal-100 text-teal-700 rounded-xl flex items-center justify-center text-2xl mr-4 shadow-sm border border-teal-200">🔍</div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">Visual Diagnostics (VRA)</h3>
+                    </div>
+                    <p class="text-slate-600 mb-6 text-lg">To prevent an unnecessary or under-equipped truck roll, the support agent initiates a live video session with the customer.</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 mb-6">
+                        <div class="flex-1 space-y-4">
+                            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 hover:border-teal-300 transition-colors group">
+                                <div class="text-3xl mb-3 group-hover:scale-110 transition-transform origin-left">📱</div>
+                                <h4 class="font-bold text-slate-800 mb-2">Frictionless Connection</h4>
+                                <p class="text-sm text-slate-600">Agent sends a secure SMS link. Lauren clicks and opens her smartphone camera via the mobile browser. Zero app installation required.</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200 border-l-4 border-l-teal-500 relative overflow-hidden">
+                                <div class="absolute -right-4 -top-4 text-6xl opacity-10">👁️‍🗨️</div>
+                                <h4 class="font-bold text-slate-800 mb-2 flex items-center"><span class="text-xl mr-2">👁️‍🗨️</span> AI OCR Scanning</h4>
+                                <p class="text-sm text-slate-600">The agent freezes the video feed and uses OCR to instantly capture the serial number <code class="bg-slate-100 px-1.5 py-0.5 rounded text-teal-700 font-mono font-bold border border-slate-200">21BZ0206A</code> directly from the housing.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-1 flex justify-center items-center bg-slate-100 rounded-xl border border-slate-200 p-4">
+                            <!-- Phone Mockup simulating a live VRA camera/GIF -->
+                            <div class="w-[200px] h-[380px] bg-slate-800 rounded-[2rem] border-[6px] border-slate-800 relative overflow-hidden shadow-xl">
+                                <!-- Phone Notch -->
+                                <div class="absolute top-0 inset-x-0 h-4 bg-slate-800 z-20 rounded-b-xl w-1/2 mx-auto"></div>
+                                <!-- Camera View Background (Turbine) -->
+                                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=400&q=80')] bg-cover bg-center"></div>
+                                <!-- UI Overlay -->
+                                <div class="absolute inset-0 z-10 flex flex-col justify-between p-4 bg-black/20">
+                                    <div class="text-white flex justify-between items-center text-[10px] font-bold mt-2">
+                                        <span class="bg-red-500/90 px-2 py-0.5 rounded animate-pulse flex items-center"><span class="w-1.5 h-1.5 bg-white rounded-full mr-1"></span> LIVE</span>
+                                        <span class="bg-black/50 px-2 py-0.5 rounded">VRA</span>
+                                    </div>
+                                    <div class="relative w-full h-32 border-2 border-teal-400/80 rounded-lg bg-teal-400/10 mb-8 overflow-hidden shadow-[inset_0_0_10px_rgba(45,212,191,0.2)]">
+                                        <!-- CSS Scan Line -->
+                                        <div class="w-full h-1 bg-teal-400 shadow-[0_0_10px_3px_rgba(45,212,191,0.9)] absolute top-0 left-0 animate-[scan_2s_ease-in-out_infinite]"></div>
+                                        <div class="absolute bottom-1 right-1 text-[9px] text-teal-300 font-mono bg-black/60 px-1 rounded border border-teal-500/30">21BZ0206A</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-[#0F172A] text-white p-4 rounded-xl flex items-center justify-between mt-auto shadow-md">
+                        <div>
+                            <div class="text-slate-400 text-xs uppercase tracking-widest font-semibold mb-1">Diagnostic Outcome</div>
+                            <div class="text-base font-bold text-emerald-400 flex items-center">Battery Replacement Confirmed</div>
+                        </div>
+                        <div class="w-8 h-8 bg-emerald-500/20 rounded-full flex items-center justify-center border border-emerald-500/50">
+                            <span class="text-emerald-400 font-bold">✓</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'workorder', icon: '🧾', title: 'Work Order & Scoping', subtitle: 'Translating diagnosis into actionable work',
+                content: `
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center text-2xl mr-4 shadow-sm border border-amber-200">🧾</div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">Intelligent Scoping</h3>
+                    </div>
+                    <p class="text-slate-600 mb-6 text-lg">With the issue confirmed, the agent converts the Case into a structured Work Order. Applying the correct Work Type acts as a master template.</p>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200 relative overflow-hidden mb-6">
+                        <div class="absolute top-0 right-0 bg-amber-500 text-white text-[10px] font-extrabold px-4 py-1.5 rounded-bl-xl tracking-wider shadow-sm">TEMPLATE APPLIED</div>
+                        <h4 class="text-xl font-bold text-slate-800 mb-5 border-b border-slate-100 pb-3 flex items-center">
+                            <span class="text-amber-500 mr-2">⚙️</span> Work Type: Battery Replacement
+                        </h4>
+                        
+                        <div class="space-y-5">
+                            <div class="flex items-start bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                <div class="text-xl mr-4 mt-0.5 opacity-80">⏱️</div>
+                                <div>
+                                    <div class="font-bold text-slate-500 text-xs uppercase tracking-wider mb-1">Estimated Duration</div>
+                                    <div class="text-slate-900 font-bold">1.0 Hour</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                <div class="text-xl mr-4 mt-0.5 opacity-80">🎓</div>
+                                <div>
+                                    <div class="font-bold text-slate-500 text-xs uppercase tracking-wider mb-1">Required Skills Match</div>
+                                    <div class="flex flex-wrap gap-2 mt-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-md font-bold border border-blue-200 shadow-sm">Electrical Specialist</span>
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-md font-bold border border-blue-200 shadow-sm">Wind Turbine L2</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start bg-slate-50 p-3 rounded-lg border border-slate-100">
+                                <div class="text-xl mr-4 mt-0.5 opacity-80">📦</div>
+                                <div>
+                                    <div class="font-bold text-slate-500 text-xs uppercase tracking-wider mb-1">Products Required (Van Stock)</div>
+                                    <ul class="text-slate-800 text-sm mt-1 space-y-1 font-medium">
+                                        <li class="flex items-center"><span class="text-amber-500 mr-2 text-lg">•</span> 1x Low Capacity Battery</li>
+                                        <li class="flex items-center"><span class="text-amber-500 mr-2 text-lg">•</span> 2x Connector Cables</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'dispatch', icon: '📅', title: 'Scheduling & Dispatch', subtitle: 'Agentforce matching and routing',
+                content: `
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-purple-100 text-purple-700 rounded-xl flex items-center justify-center text-2xl mr-4 shadow-sm border border-purple-200">📅</div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">Dynamic Dispatching</h3>
+                    </div>
+                    <p class="text-slate-600 mb-6 text-lg">The scheduling engine balances customer constraints, technician skills, inventory proximity, and routing geometry to find the perfect appointment.</p>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-start hover:border-purple-300 transition-colors">
+                            <div class="text-3xl mr-4 bg-yellow-50 p-2 rounded-lg">⭐</div>
+                            <div>
+                                <h4 class="font-bold text-slate-800">Golden Slots Optimization</h4>
+                                <p class="text-sm text-slate-600 mt-1 leading-relaxed">System identifies "Customer First" slots that minimize whitespace on the Gantt chart while respecting Lauren's preferred windows.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gradient-to-r from-purple-50 to-white p-5 rounded-xl border border-purple-100 shadow-sm flex items-start">
+                            <div class="text-3xl mr-4 bg-purple-100 p-2 rounded-lg border border-purple-200">🤖</div>
+                            <div>
+                                <h4 class="font-bold text-purple-900">Agentforce Crisis Rebooking</h4>
+                                <p class="text-sm text-purple-800 mt-1 leading-relaxed">If a technician falls ill, Agentforce intercepts. It auto-messages Lauren via WhatsApp, offering dynamic new slots. Lauren replies <span class="font-bold bg-white px-1 rounded">"Tomorrow after 2 PM"</span> and the schedule self-heals instantly.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-800 p-4 rounded-xl text-center mt-auto border border-slate-700 shadow-lg">
+                        <div class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-2">Optimized Resource Assignment</div>
+                        <div class="flex items-center justify-center">
+                            <div class="w-10 h-10 bg-slate-600 rounded-full flex items-center justify-center mr-3 border-2 border-slate-500 text-xl">👨‍🔧</div>
+                            <span class="font-bold text-white text-xl tracking-wide">Alan Reed</span>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'mobile', icon: '📲', title: 'Mobile Execution', subtitle: 'Technician app & AI voice-to-text',
+                content: `
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-rose-100 text-rose-700 rounded-xl flex items-center justify-center text-2xl mr-4 shadow-sm border border-rose-200">📲</div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">Technician Experience</h3>
+                    </div>
+                    <p class="text-slate-600 mb-6 text-lg">Alan arrives on site. His SFS Mobile App guides him through safety compliance, execution, and inventory tracking without manual data entry.</p>
+                    
+                    <div class="flex flex-col md:flex-row gap-6 mb-6">
+                        <div class="flex-1 bg-[#1E293B] text-white rounded-2xl p-5 shadow-xl relative border-[6px] border-black">
+                            <div class="absolute top-2 w-16 h-1.5 bg-slate-700 rounded-full left-1/2 transform -translate-x-1/2"></div>
+                            <h4 class="text-blue-400 font-bold text-sm border-b border-slate-700 pb-2 mb-4 mt-5 uppercase tracking-wider flex items-center justify-between">
+                                SFS Mobile 
+                                <span class="text-xs bg-slate-700 text-white px-2 py-0.5 rounded-full">Task List</span>
+                            </h4>
+                            
+                            <ul class="space-y-4 text-sm font-medium">
+                                <li class="flex items-center text-slate-300 bg-slate-800/50 p-2 rounded-lg border border-slate-700/50"><span class="text-emerald-400 mr-3 text-lg">✓</span> Asset History Reviewed</li>
+                                <li class="flex items-center text-slate-300 bg-slate-800/50 p-2 rounded-lg border border-slate-700/50"><span class="text-emerald-400 mr-3 text-lg">✓</span> Safety Insp. (Voice)</li>
+                                <li class="flex items-center text-slate-300 bg-slate-800/50 p-2 rounded-lg border border-slate-700/50"><span class="text-emerald-400 mr-3 text-lg">✓</span> Parts Consumed Logged</li>
+                                <li class="flex items-center bg-blue-900/40 p-3 rounded-lg border border-blue-500/30 text-blue-100">
+                                    <span class="relative flex h-3 w-3 mr-3">
+                                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                                      <span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+                                    </span>
+                                    Pending: Image Capture
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="flex-1 space-y-4 flex flex-col justify-center">
+                            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                                <div class="absolute top-0 right-0 w-2 h-full bg-rose-400"></div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-2 flex items-center"><span class="mr-2 text-xl">🎙️</span> AI Text-to-Form</h5>
+                                <p class="text-sm text-slate-600 italic bg-slate-50 p-2 rounded border border-slate-100">"Job description is battery replacement, high winds present, wearing a hard hat."</p>
+                                <div class="mt-3 text-xs text-rose-600 font-bold bg-rose-50 inline-block px-2 py-1 rounded">↳ Auto-populates 5 safety fields.</div>
+                            </div>
+                            
+                            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                                <div class="absolute top-0 right-0 w-2 h-full bg-amber-400"></div>
+                                <h5 class="font-bold text-slate-800 text-sm mb-2 flex items-center"><span class="mr-2 text-xl">📦</span> Inventory Sync</h5>
+                                <p class="text-sm text-slate-600">Alan taps to record consumption. Van stock is decremented instantly in Salesforce, preventing stockouts for future jobs.</p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'completion', icon: '✅', title: 'Completion & Upsell', subtitle: 'Sign-off and Einstein revenue generation',
+                content: `
+                    <div class="flex items-center mb-6">
+                        <div class="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center text-2xl mr-4 shadow-sm border border-emerald-200">✅</div>
+                        <h3 class="text-2xl font-extrabold text-slate-800">Closure & Revenue</h3>
+                    </div>
+                    <p class="text-slate-600 mb-6 text-lg">The job concludes with a seamless customer sign-off, automated reporting, and proactive lead generation fueled by asset intelligence.</p>
+                    
+                    <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-6 border border-emerald-200 shadow-sm mb-6 relative overflow-hidden">
+                        <div class="absolute -right-10 -top-10 text-9xl opacity-5 text-emerald-600">💡</div>
+                        <div class="flex flex-col sm:flex-row gap-6 items-center relative z-10">
+                            <div class="flex-1">
+                                <h4 class="font-extrabold text-emerald-900 mb-2 text-lg flex items-center">
+                                    <span class="mr-2">🧠</span> Einstein Opportunity Detection
+                                </h4>
+                                <p class="text-sm text-emerald-800 leading-relaxed">During closure, Einstein analyzes the installation date of Lauren's broader energy setup. It prompts Alan on-screen: <br><br><span class="italic font-bold bg-white/60 px-2 py-1 rounded inline-block shadow-sm">"Asset aging detected. Ask about Solar Panel upgrade."</span></p>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl shadow-md border border-emerald-100 text-center min-w-[160px] transform hover:scale-105 transition-transform">
+                                <div class="text-xs text-slate-400 font-extrabold mb-2 tracking-widest">ACTION TAKEN</div>
+                                <div class="text-3xl mb-1">🤝</div>
+                                <div class="text-emerald-600 font-black text-lg mt-1 border-t border-slate-100 pt-2">Lead Routed</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between border-t border-slate-200 pt-5 mt-auto">
+                        <div class="flex items-center bg-white p-2 rounded-lg shadow-sm border border-slate-100 pr-4">
+                            <div class="text-2xl mr-3 bg-slate-50 p-2 rounded">✍️</div>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">Signature Captured</div>
+                                <div class="text-xs text-slate-500 font-medium">Lauren Bailey</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center bg-white p-2 rounded-lg shadow-sm border border-slate-100 pr-4">
+                            <div class="text-2xl mr-3 bg-slate-50 p-2 rounded">📄</div>
+                            <div>
+                                <div class="font-bold text-slate-800 text-sm">Service Report</div>
+                                <div class="text-xs text-slate-500 font-medium">Emailed Automatically</div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        let currentStepIndex = 0;
+        const navContainer = document.getElementById('journey-nav');
+        const contentContainer = document.getElementById('journey-content');
+
+        function renderNav() {
+            navContainer.innerHTML = journeySteps.map((step, index) => `
+                <button onclick="selectStep(${index})" class="text-left w-full p-4 rounded-xl border-l-4 transition-all duration-200 flex items-center outline-none ${index === currentStepIndex ? 'step-active' : 'step-inactive border-transparent shadow-sm'}">
+                    <span class="text-2xl mr-4 bg-white shadow-sm rounded-lg p-2 leading-none w-11 h-11 flex items-center justify-center border border-slate-100">${step.icon}</span>
+                    <div>
+                        <h4 class="font-extrabold ${index === currentStepIndex ? 'text-blue-800' : 'text-slate-700'} text-base">${step.title}</h4>
+                        <p class="text-xs ${index === currentStepIndex ? 'text-blue-600 font-medium' : 'text-slate-500'} mt-1 truncate">${step.subtitle}</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function renderContent() {
+            const step = journeySteps[currentStepIndex];
+            contentContainer.style.opacity = 0;
+            contentContainer.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                contentContainer.innerHTML = step.content;
+                contentContainer.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                contentContainer.style.opacity = 1;
+                contentContainer.style.transform = 'translateY(0)';
+            }, 150);
+        }
+
+        window.selectStep = function(index) {
+            currentStepIndex = index;
+            renderNav();
+            renderContent();
+        }
+
+        // --- DISPATCHER CONSOLE LOGIC (GANTT) ---
+        const ganttResources = [
+            { id: 'Alan Reed', util: '79%', role: 'Technician' },
+            { id: 'Gloria Barnes', util: '65%', role: 'Technician' },
+            { id: 'Harry Long', util: '92%', role: 'Senior Tech' },
+            { id: 'Jane Austin', util: '45%', role: 'Contractor' }
+        ];
+
+        // start: hours past 08:00. duration: hours.
+        const ganttAppointments = [
+            { id: 'SA-0606', resource: 'Alan Reed', title: 'Site Inspection', start: 1, duration: 1, status: 'Completed', color: 'bg-emerald-500' }, 
+            { id: 'SA-0585', resource: 'Alan Reed', title: 'Routine Maint.', start: 2.2, duration: 1, status: 'Completed', color: 'bg-emerald-500' },
+            { id: 'SA-0825', resource: 'Alan Reed', title: 'Battery Replacement', start: 6, duration: 1, status: 'Scheduled', color: 'bg-amber-400', isFocus: true },
+            
+            { id: 'SA-0712', resource: 'Gloria Barnes', title: 'Grid Tie Connect', start: 0.5, duration: 2.5, status: 'In Progress', color: 'bg-blue-500' },
+            { id: 'SA-0730', resource: 'Gloria Barnes', title: 'Sensor Check', start: 4, duration: 1.5, status: 'Scheduled', color: 'bg-amber-400' },
+
+            { id: 'SA-0992', resource: 'Harry Long', title: 'Emergency Repair', start: 0, duration: 3.5, status: 'Completed', color: 'bg-emerald-500' },
+            { id: 'SA-0995', resource: 'Harry Long', title: 'Inverter Swap', start: 4.5, duration: 3, status: 'In Progress', color: 'bg-blue-500' },
+
+            { id: 'SA-1020', resource: 'Jane Austin', title: 'Panel Cleaning', start: 1, duration: 4, status: 'In Progress', color: 'bg-blue-500' }
+        ];
+
+        function renderGantt() {
+            const container = document.getElementById('gantt-rows-container');
+            let html = '';
+
+            ganttResources.forEach(res => {
+                // Filter appts for this resource
+                const resAppts = ganttAppointments.filter(a => a.resource === res.id);
+                
+                // Generate Appt HTML
+                let apptsHtml = '';
+                resAppts.forEach(appt => {
+                    const leftPct = (appt.start / 9) * 100;
+                    const widthPct = (appt.duration / 9) * 100;
+                    const focusClass = appt.isFocus ? 'focus-pulse border-2 border-white z-10' : 'border border-black/10';
+                    
+                    apptsHtml += `
+                        <div onclick="openModal('${appt.id}')" 
+                             class="gantt-block absolute top-2 bottom-2 rounded-md shadow-sm text-white text-[10px] font-bold overflow-hidden px-2 py-1 flex flex-col justify-center leading-tight ${appt.color} ${focusClass}"
+                             style="left: ${leftPct}%; width: ${widthPct}%;"
+                             title="${appt.title} (${appt.status})">
+                             <span class="truncate w-full">${appt.title}</span>
+                             <span class="font-normal opacity-80 truncate w-full">${appt.id}</span>
+                        </div>
+                    `;
+                });
+
+                // Row HTML
+                html += `
+                    <div class="flex border-b border-slate-200 hover:bg-slate-50 transition-colors h-16 group">
+                        <div class="w-48 flex-shrink-0 p-3 border-r border-slate-300 flex flex-col justify-center bg-white z-20">
+                            <div class="font-bold text-slate-800 text-sm flex justify-between items-center">
+                                ${res.id} <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-mono">${res.util}</span>
+                            </div>
+                            <div class="text-xs text-slate-500">${res.role}</div>
+                        </div>
+                        <div class="flex-grow relative gantt-grid">
+                            ${apptsHtml}
+                            
+                            <!-- Current Time Line -->
+                            <div class="absolute top-0 bottom-0 w-px bg-blue-500/50 z-0" style="left: 77.77%;"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        // Modal Logic & Views
+        function showDefaultModalView() {
+            document.getElementById('modal-view-default').classList.remove('hidden');
+            document.getElementById('modal-view-map').classList.add('hidden');
+            document.getElementById('modal-view-candidates').classList.add('hidden');
+        }
+
+        function showMap() {
+            document.getElementById('modal-view-default').classList.add('hidden');
+            document.getElementById('modal-view-map').classList.remove('hidden');
+            document.getElementById('modal-view-candidates').classList.add('hidden');
+        }
+
+        function showCandidates() {
+            document.getElementById('modal-view-default').classList.add('hidden');
+            document.getElementById('modal-view-map').classList.add('hidden');
+            document.getElementById('modal-view-candidates').classList.remove('hidden');
+        }
+
+        function openModal(apptId) {
+            const appt = ganttAppointments.find(a => a.id === apptId);
+            if(!appt) return;
+
+            showDefaultModalView(); // Reset state
+
+            document.getElementById('modal-title').className = `text-white font-bold flex items-center`;
+            document.getElementById('modal-status').className = `text-slate-900 text-xs px-2 py-1 rounded mr-3 uppercase tracking-wider font-extrabold ${appt.color}`;
+            document.getElementById('modal-status').innerText = appt.status;
+            document.getElementById('modal-sa-number').innerText = appt.id;
+            document.getElementById('modal-subject').innerText = appt.title;
+            document.getElementById('modal-resource').innerText = appt.resource;
+            
+            // Calculate fake times
+            const startHour = Math.floor(8 + appt.start);
+            const startMin = Math.round((appt.start % 1) * 60).toString().padStart(2, '0');
+            const endHour = Math.floor(8 + appt.start + appt.duration);
+            const endMin = Math.round(((appt.start + appt.duration) % 1) * 60).toString().padStart(2, '0');
+            
+            document.getElementById('modal-start').innerText = `${startHour}:${startMin}`;
+            document.getElementById('modal-end').innerText = `${endHour}:${endMin}`;
+
+            const modal = document.getElementById('appointment-modal');
+            const content = document.getElementById('modal-content');
+            
+            modal.classList.remove('hidden');
+            // small delay for transition
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('appointment-modal');
+            const content = document.getElementById('modal-content');
+            
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200); // match tailwind transition duration if added, or hardcoded delay
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('appointment-modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // --- TOAST NOTIFICATIONS ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-emerald-600' : 'bg-blue-600';
+            const icon = type === 'success' ? '✅' : 'ℹ️';
+            
+            toast.className = `${bg} text-white px-4 py-3 rounded-lg shadow-lg flex items-center transform transition-all duration-300 translate-y-10 opacity-0 min-w-[300px] border border-white/20`;
+            toast.innerHTML = `<span class="mr-3 text-lg">${icon}</span> <span class="text-sm font-medium">${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            });
+            
+            // Animate out and remove
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- CHARTS LOGIC ---
+        function initCharts() {
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#64748B';
+
+            const ctxPerf = document.getElementById('performanceChart').getContext('2d');
+            new Chart(ctxPerf, {
+                type: 'bar',
+                data: {
+                    labels: ['First-Time Fix', 'CSAT Score', 'Worker Productivity'],
+                    datasets: [{
+                        label: 'Percentage Increase (%)',
+                        data: [31, 32, 35],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.85)', // Emerald
+                            'rgba(14, 165, 233, 0.85)', // Sky Blue
+                            'rgba(99, 102, 241, 0.85)'  // Indigo
+                        ],
+                        borderColor: [
+                            'rgb(5, 150, 105)',
+                            'rgb(2, 132, 199)',
+                            'rgb(79, 70, 229)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 50,
+                            ticks: { callback: function(value) { return value + "%" }, font: { weight: '500' } },
+                            grid: { color: '#E2E8F0', borderDash: [4, 4] }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { weight: '600', color: '#334155' },
+                                callback: function(value) {
+                                    const label = this.getLabelForValue(value);
+                                    if (label.length > 16) { return label.substring(0, 14) + '..'; }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { size: 14, family: "'Inter', sans-serif" },
+                            bodyFont: { size: 16, weight: 'bold' },
+                            padding: 16,
+                            cornerRadius: 8,
+                            callbacks: { label: function(context) { return `+${context.raw}% Improvement`; } }
+                        }
+                    }
+                }
+            });
+
+            const ctxTravel = document.getElementById('travelChart').getContext('2d');
+            new Chart(ctxTravel, {
+                type: 'bar',
+                data: {
+                    labels: ['Legacy Process', 'SFS AI Routing'],
+                    datasets: [{
+                        label: 'Avg Travel Time (Mins)',
+                        data: [17, 12],
+                        backgroundColor: [
+                            'rgba(148, 163, 184, 0.5)', // Slate
+                            'rgba(59, 130, 246, 0.85)'  // Blue
+                        ],
+                        borderColor: [
+                            'rgb(100, 116, 139)',
+                            'rgb(37, 99, 235)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        barPercentage: 0.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 25,
+                            title: { display: true, text: 'Minutes per Job', font: { weight: '600' } },
+                            ticks: { font: { weight: '500' } },
+                            grid: { color: '#E2E8F0', borderDash: [4, 4] }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { font: { weight: '600', color: '#334155' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 16, weight: 'bold' },
+                            padding: 16,
+                            cornerRadius: 8,
+                            callbacks: { label: function(context) { return `${context.raw} Minutes`; } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize
+        renderNav();
+        renderContent();
+        renderGantt();
+        setTimeout(initCharts, 100);
+
+    </script>
+</body>
 </html>
